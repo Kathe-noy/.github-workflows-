@@ -1,1 +1,37 @@
+name: Crystal CI
 
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    name: Test on Crystal ${{ matrix.crystal-version }}
+    # Ejecuta en la última versión de Ubuntu
+    runs-on: ubuntu-latest 
+    
+    strategy:
+      # Definimos las versiones de Crystal que queremos probar
+      matrix:
+        crystal-version: [latest, 1.x] # 'latest' y la última versión de la serie 1.x
+
+    steps:
+    - name: Checkout Code
+      # Paso 1: Descargar el código del repositorio
+      uses: actions/checkout@v4 
+    
+    - name: Install Crystal
+      # Paso 2: Usar la acción oficial para instalar Crystal
+      uses: crystal-lang/install-crystal@v1
+      with:
+        crystal: ${{ matrix.crystal-version }}
+
+    - name: Install Dependencies (Shards)
+      # Paso 3: Instalar las dependencias (shards)
+      run: shards install
+
+    - name: Run Specs
+      # Paso 4: Ejecutar las pruebas unitarias
+      run: crystal spec
